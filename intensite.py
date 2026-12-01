@@ -8,7 +8,9 @@ if len(sys.argv)<2:
 # Récupère le pas en 2e argument si présent, sinon 10 par défaut
 
 pas = int(sys.argv[2]) if len(sys.argv) >= 3 else 10
-
+if pas <= 0:
+    print("Le pas doit être un entier strictement positif")
+    sys.exit(1)
 # Chemin du fichier texte en entrée
 
 spectre= os.path.expanduser(sys.argv[1])
@@ -16,9 +18,8 @@ spectre= os.path.expanduser(sys.argv[1])
 #Variables
 
 i=0
-lecture=False
 FenetreLongueurOnde={}
-sommeI=0
+sommeI=0.0
 I=[]
 if os.path.isfile(spectre):
     with open (spectre, "r", encoding="utf-8") as fichier:
@@ -26,29 +27,26 @@ if os.path.isfile(spectre):
         # Plage de selection des données
 
         for ligne in fichier:
-            if "Begin Spectral Data" in ligne:
-                lecture=True
+            if "#" in ligne:
                 continue
-            if "End Spectral Data" in ligne:
-                lecture=False
-                break
             
             # Ecriture du dictionnaire
 
-            if lecture==True:
-                liste=re.findall(r"-?\d+\.?\d*", ligne)
-                if len(liste)>=2:
-                    longueurOnde=float(liste[0])
-                    intensite=float(liste[1])
-                    I.append(float(liste[1]))
+            liste=re.findall(r"-?\d+\.?\d*", ligne)
+            if len(liste)>=2:
+                longueurOnde=float(liste[0])
+                intensite=float(liste[1])
+                sommeI+=intensite
+                I.append(float(liste[1]))
+
                     #Definition du pas
-                    debut=int(longueurOnde//pas)*pas
-                    cle=(debut, debut+pas)
-                    sommeI+=float(liste[1])
-                    if cle not in FenetreLongueurOnde:
-                        FenetreLongueurOnde[cle]=[]
-                    FenetreLongueurOnde[cle].append(intensite)
-                    i+=1
+                debut=int(longueurOnde//pas)*pas
+                cle=(debut, debut+pas)
+
+                if cle not in FenetreLongueurOnde:
+                    FenetreLongueurOnde[cle]=[]
+                FenetreLongueurOnde[cle].append(intensite)
+                i+=1
         
 else:
     print("fichier introuvable")
@@ -56,7 +54,28 @@ else:
 
 # Petit détail sur les valeurs d'intensité générales
 
-print("Le nombre de données d'intensité est: ", i)
-print("La valeur d'intensité maximum est : ", max(I))
-print("La valeur d'intensité minimum est : ", min(I))
-print(f"La valeur d'intensité moyenne est : {sommeI/i:.2f}")
+print("\n")
+print("--------------Données globales--------------")
+print("\n")
+
+if i>0:
+    print(f"La valeur d'intensité moyenne est : {sommeI/i:.2f}")
+    print("Le nombre de données d'intensité est: ", i)
+    print("La valeur d'intensité maximum est : ", max(I))
+    print("La valeur d'intensité minimum est : ", min(I))
+# Données triés par fenetre de longueur d'onde
+
+for cle in FenetreLongueurOnde:
+    FenetreLongueurOnde[cle].sort()
+
+print("\n")
+print("--------------Données par plage de longueur d'onde--------------")
+print("\n")
+for cle in sorted(FenetreLongueurOnde):
+    valeurs = FenetreLongueurOnde[cle]
+    nb = len(valeurs)
+    minimum = valeurs[0]
+    maximum = valeurs[-1]
+    moyenne = sum(valeurs) / nb
+
+    print(f"Fenetre {cle[0]}-{cle[1]} nm : nb={nb}, min={minimum}, moy={moyenne:.2f}, max={maximum}")
