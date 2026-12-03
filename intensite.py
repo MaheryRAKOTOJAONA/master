@@ -21,6 +21,7 @@ i=0
 FenetreLongueurOnde={}
 sommeI=0.0
 I=[]
+
 if os.path.isfile(spectre):
     with open (spectre, "r", encoding="utf-8") as fichier:
 
@@ -39,13 +40,14 @@ if os.path.isfile(spectre):
                 sommeI+=intensite
                 I.append(float(liste[1]))
 
-                    #Definition du pas
+                #Definition du pas
+                
                 debut=int(longueurOnde//pas)*pas
                 cle=(debut, debut+pas)
 
                 if cle not in FenetreLongueurOnde:
                     FenetreLongueurOnde[cle]=[]
-                FenetreLongueurOnde[cle].append(intensite)
+                FenetreLongueurOnde[cle].append((longueurOnde, intensite))
                 i+=1
         
 else:
@@ -63,19 +65,32 @@ if i>0:
     print("Le nombre de données d'intensité est: ", i)
     print("La valeur d'intensité maximum est : ", max(I))
     print("La valeur d'intensité minimum est : ", min(I))
+
 # Données triés par fenetre de longueur d'onde
 
 for cle in FenetreLongueurOnde:
-    FenetreLongueurOnde[cle].sort()
+    FenetreLongueurOnde[cle].sort(key=lambda couple: couple[0])
+
 
 print("\n")
 print("--------------Données par plage de longueur d'onde--------------")
 print("\n")
-for cle in sorted(FenetreLongueurOnde):
-    valeurs = FenetreLongueurOnde[cle]
-    nb = len(valeurs)
-    minimum = valeurs[0]
-    maximum = valeurs[-1]
-    moyenne = sum(valeurs) / nb
+with open("resultats.txt", "w" , encoding="utf-8")as fichier:
+    fichier.write(f"--------------Le Pas est de {pas}--------------\n")
+    for cle in sorted(FenetreLongueurOnde):
+        valeurs = FenetreLongueurOnde[cle]
+        intensites_triees = sorted(intensite for _, intensite in valeurs)
 
-    print(f"Fenetre {cle[0]}-{cle[1]} nm : nb={nb}, min={minimum}, moy={moyenne:.2f}, max={maximum}")
+        nb = len(intensites_triees)
+        minimum = intensites_triees[0]
+        maximum = intensites_triees[-1]
+        moyenne = sum(intensites_triees) / nb
+
+        print(f"    Fenetre {cle[0]}-{cle[1]} nm : nb={nb}, min={minimum}, moy={moyenne:.2f}, max={maximum}")
+
+        #-----------Ecriture des resultats-----------
+
+        print(f"\n  Fenetre {cle[0]}-{cle[1]} nm : nb={nb}, min={minimum}, moy={moyenne:.2f}, max={maximum}\n ", file = fichier)
+        for LO, inten in valeurs:
+            fichier.write(f"{LO}  {inten}\n")
+ 
