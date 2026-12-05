@@ -18,10 +18,10 @@ import sys
 DEBUT = float(sys.argv[1].replace(',', '.'))
 FIN = float(sys.argv[2].replace(',', '.'))
 if FIN <= DEBUT : 
-	sys;exit(1)
+	sys.exit(1)
 print(round(FIN-DEBUT))
 " "$DEBUT" "$FIN")
 # Valeurs par défaut si l'utilisateur laisse vide (donne un pas de 10)
 
 python3 intensite.py "$SPECTRE" "$PAS"
-python3 recherche_plot.py "$DEBUT" "$FIN"
+python3 recherche_plot.py resultats.txt "$DEBUT" "$FIN"
