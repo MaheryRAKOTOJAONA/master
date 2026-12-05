@@ -24,4 +24,4 @@ print(round(FIN-DEBUT))
 # Valeurs par défaut si l'utilisateur laisse vide (donne un pas de 10)
 
 python3 intensite.py "$SPECTRE" "$PAS"
-python3 recherche_plot.py "$PAS"
+python3 recherche_plot.py "$DEBUT" "$FIN"
