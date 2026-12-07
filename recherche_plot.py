@@ -32,8 +32,10 @@ if os.path.isfile(index):
 
             # Ecriture du dictionnaire
         for ligne in fichier :
-             liste=re.findall(r"-?\d+\.?\d*", ligne)
-             if len(liste)>=2:
+            if ligne.strip().startswith("Fenetre") :
+                continue
+            liste=re.findall(r"-?\d+\.?\d*", ligne)
+            if len(liste)>=2:
                 if float(liste[0])< FIN and float(liste[0]) > DEBUT : 
                     longueurOnde.append(float(liste[0]))
                     I.append(float(liste[1]))
