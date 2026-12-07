@@ -44,6 +44,8 @@ print(I)
 print(longueurOnde)
 
 plt.plot(longueurOnde,I)
+plt.xlabel("longueur d'onde (en nm)")
+plt.ylabel("intensité")
+plt.savefig("graphique.png", dpi=300, bbox_inches="tight")
 plt.show()
-plt.savefig("graphique.png", dpi=300)
 
