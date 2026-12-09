@@ -2,11 +2,12 @@
 
 set -eu
 
+
 re='^[0-9]+([.][0-9]+)?$'
 txt='^.+\.txt$'
 
-DEBUT_DEF=${DEBUT:-400.0}
-FIN_DEF=${FIN:-410.0}
+
+
 while true; do 
 
     read -r -p "Chemin du fichier spectre : " SPECTRE
@@ -21,6 +22,9 @@ if [ ! -f "$SPECTRE" ]; then
     echo "Erreur : le fichier est introuvable" >&2
     exit 1
 fi
+
+DEBUT_DEF=${DEBUT:-400.0}
+FIN_DEF=${FIN:-410.0}
 
 while true; do
     read -p "Début de la plage de longueur d'onde (ex: 400) : " DEBUT
@@ -37,6 +41,14 @@ while true; do
     echo "Erreur : entrez un nombre positif valide." >&2
 done
 
+
+for script in "intensite.py" "recherche_plot.py"; do
+                if [ ! -f "$script" ]; then
+                        echo "Erreur : Le script '$script' est introuvable." >&2
+                        exit 1
+                fi
+        done
+
 DEBUT=${DEBUT:-$DEBUT_DEF}
 FIN=${FIN:-$FIN_DEF}
 
@@ -49,12 +61,6 @@ if FIN <= DEBUT :
 print(round(FIN-DEBUT))
 " "$DEBUT" "$FIN")
 
-for script in "intensite.py" "recherche_plot.py"; do
-                if [ ! -f "$script" ]; then
-                        echo "Erreur : Le script '$script' est introuvable." >&2
-                        exit 1
-                fi
-        done
 
 #python3 intensite.py "$SPECTRE" "$PAS"
 DERNIERE_LIGNE=$(python3 intensite.py "$SPECTRE" "$PAS" | tee /dev/tty | tail -n 1)
@@ -64,4 +70,5 @@ read -r maxI minI <<< "$DERNIERE_LIGNE"
 echo "Intensité minimum : $minI"
 echo "Intensité maximum : $maxI"
 
-python3 recherche_plot.py resultats.txt "$minI" "$maxI"
+QT_LOGGING_RULES="*.debug=false;qt.qpa.*=false" \
+  python3 -W ignore::UserWarning recherche_plot.py resultats.txt "$minI" "$maxI"
