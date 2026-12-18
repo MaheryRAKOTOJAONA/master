@@ -59,18 +59,19 @@ else:
 print("\n")
 print("--------------Données globales--------------")
 print("\n")
-
+maxI=max(I)
+minI=min(I)
 if i>0:
     print(f"La valeur d'intensité moyenne est : {sommeI/i:.2f}")
     print("Le nombre de données d'intensité est: ", i)
-    print("La valeur d'intensité maximum est : ", max(I))
-    print("La valeur d'intensité minimum est : ", min(I))
+    print("La valeur d'intensité maximum est : ", maxI)
+    print("La valeur d'intensité minimum est : ", minI)
 
 # Données triés par fenetre de longueur d'onde
 
 for cle in FenetreLongueurOnde:
-    FenetreLongueurOnde[cle].sort(key=lambda couple: couple[0])
 
+    FenetreLongueurOnde[cle].sort(key=lambda couple: couple[0])
 
 print("\n")
 print("--------------Données par plage de longueur d'onde--------------")
@@ -93,4 +94,5 @@ with open("resultats.txt", "w" , encoding="utf-8")as fichier:
         print(f"\n  Fenetre {cle[0]}-{cle[1]} nm : nb={nb}, min={minimum}, moy={moyenne:.2f}, max={maximum}\n ", file = fichier)
         for LO, inten in valeurs:
             fichier.write(f"{LO}  {inten}\n")
- 
+
+print(f"{maxI} {minI}")
